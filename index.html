@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수익 계산기</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ── LIGHT ── */
+:root {
+  --ink:     #1c1a16;
+  --paper:   #f7f3ec;
+  --cream:   #ede8df;
+  --card:    #ffffff;
+  --border:  #d9d2c5;
+  --border2: #c8bfb0;
+  --sub:     #7a7060;
+  --green:   #3a6b45;
+  --green-l: #edf5ef;
+  --green-d: #2d5436;
+  --tomato:  #b83232;
+  --garlic:  #9a7010;
+  --onion:   #6b3d8a;
+  --gold:    #a06c10;
+  --red:     #b83232;
+  --warn:    #c45a00;
+  --toggle-bg: #e8e3da;
+}
+
+/* ── DARK ── */
+[data-theme="dark"] {
+  --ink:     #e8e2d8;
+  --paper:   #18161200;
+  --cream:   #252218;
+  --card:    #1e1c17;
+  --border:  #33302a;
+  --border2: #3d3a32;
+  --sub:     #8a8070;
+  --green:   #5a9e6a;
+  --green-l: #1a2e1e;
+  --green-d: #7ac08a;
+  --tomato:  #d96060;
+  --garlic:  #c8960a;
+  --onion:   #a070d0;
+  --gold:    #c8960a;
+  --red:     #d96060;
+  --warn:    #e07820;
+  --toggle-bg: #2a2820;
+}
+
+[data-theme="dark"] body { background: #161410; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  min-height: 100vh;
+  transition: background .25s, color .25s;
+}
+
+.wrap { max-width: 880px; margin: 0 auto; padding: 48px 20px 80px; }
+
+/* ── HEADER ── */
+header {
+  margin-bottom: 44px;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 18px;
+  transition: border-color .25s;
+}
+.header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+h1 {
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: clamp(26px, 5vw, 40px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+h1 em { color: var(--green); font-style: normal; }
+.header-sub { margin-top: 8px; color: var(--sub); font-size: 13px; }
+
+/* ── DARK TOGGLE ── */
+.theme-btn {
+  background: var(--toggle-bg);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--sub);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.theme-btn:hover { border-color: var(--green); color: var(--green); }
+
+/* ── SECTION ── */
+.sec { margin-bottom: 28px; }
+.sec-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.sec-num { font-family: 'Nanum Myeongjo', serif; font-size: 11px; font-weight: 700; color: var(--green); min-width: 24px; }
+.sec-title { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--sub); flex: 1; }
+.sec-head::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 18px;
+  transition: background .25s, border-color .25s;
+}
+
+/* ── GRID ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media(max-width:500px){ .g2 { grid-template-columns: 1fr; } }
+
+/* ── FIELD ── */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 11px; color: var(--sub); letter-spacing: 0.5px; }
+.field-row { display: flex; align-items: center; gap: 6px; }
+input[type=number] {
+  padding: 8px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  font-size: 16px; font-family: inherit;
+  background: var(--cream);
+  color: var(--ink);
+  width: 100%; outline: none;
+  transition: border-color .15s, background .25s, color .25s;
+}
+input[type=number]:focus { border-color: var(--green); background: var(--card); }
+.unit { font-size: 12px; color: var(--sub); white-space: nowrap; }
+
+/* ── SKILL ── */
+.skill-block { padding: 12px 0; border-bottom: 1px solid var(--cream); }
+.skill-block:last-child { border-bottom: none; padding-bottom: 0; }
+.skill-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 9px; }
+.skill-name { font-size: 13px; font-weight: 700; }
+.skill-desc { font-size: 11px; color: var(--sub); margin-top: 1px; }
+.skill-stat { font-size: 12px; font-weight: 600; color: var(--green); flex-shrink: 0; margin-left: 8px; }
+.lv-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.lv-btn {
+  padding: 4px 9px; border-radius: 3px;
+  border: 1px solid var(--border2);
+  background: var(--cream); color: var(--sub);
+  font-size: 11px; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: all .12s;
+}
+.lv-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-l); }
+.lv-btn.sel { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* ── RECIPE ── */
+.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px,1fr)); gap: 5px; }
+.rbtn {
+  background: var(--cream); border: 1px solid var(--border);
+  border-radius: 3px; padding: 9px 11px;
+  cursor: pointer; text-align: left;
+  font-family: inherit; font-size: 12px; color: var(--ink);
+  transition: all .12s; line-height: 1.4;
+}
+.rbtn:hover { border-color: var(--green); background: var(--green-l); }
+.rbtn.sel { border-color: var(--green); background: var(--green-l); box-shadow: inset 0 0 0 1px var(--green); }
+.rn { display: block; font-weight: 700; margin-bottom: 4px; }
+.rb { display: flex; gap: 3px; flex-wrap: wrap; }
+.pill { font-size: 10px; padding: 1px 5px; border-radius: 2px; font-weight: 700; }
+.pill.t { background: #f5e0e0; color: var(--tomato); }
+.pill.g { background: #f5edda; color: var(--garlic); }
+.pill.o { background: #ede0f5; color: var(--onion); }
+[data-theme="dark"] .pill.t { background: rgba(185,80,80,.2); }
+[data-theme="dark"] .pill.g { background: rgba(185,140,20,.2); }
+[data-theme="dark"] .pill.o { background: rgba(140,80,200,.2); }
+
+/* ── ALLOC BAR ── */
+.alloc-bar { display: flex; height: 5px; border-radius: 2px; overflow: hidden; background: var(--cream); margin: 12px 0 10px; }
+.bseg { height: 100%; transition: width .4s cubic-bezier(.4,0,.2,1); }
+.bseg.t { background: var(--tomato); }
+.bseg.g { background: var(--garlic); }
+.bseg.o { background: var(--onion); }
+
+.land-cells { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
+.lcell { background: var(--cream); border: 1px solid var(--border); border-radius: 3px; padding: 11px; text-align: center; transition: background .25s; }
+.lcell .le { font-size: 20px; line-height: 1; }
+.lcell .ln { font-size: 10px; color: var(--sub); margin: 3px 0 2px; }
+.lcell .lv { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.lcell.t .lv { color: var(--tomato); }
+.lcell.g .lv { color: var(--garlic); }
+.lcell.o .lv { color: var(--onion); }
+.lcell .lp { font-size: 11px; color: var(--sub); }
+
+/* ── STAT ROW ── */
+.stat-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--cream); font-size: 13px; }
+.stat-row:last-child { border-bottom: none; }
+.stat-lbl { color: var(--sub); }
+.stat-val { font-weight: 700; font-size: 15px; }
+.stat-val.t { color: var(--tomato); }
+.stat-val.g { color: var(--garlic); }
+.stat-val.o { color: var(--onion); }
+
+/* ── BOTTLENECK ── */
+.bn-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+.bn-label { width: 60px; font-size: 12px; }
+.bn-track { flex: 1; height: 5px; background: var(--cream); border-radius: 2px; overflow: hidden; }
+.bn-fill { height: 100%; border-radius: 2px; transition: width .4s; }
+.bn-fill.t { background: var(--tomato); }
+.bn-fill.g { background: var(--garlic); }
+.bn-fill.o { background: var(--onion); }
+.bn-num { font-size: 12px; color: var(--sub); min-width: 50px; text-align: right; }
+.bn-tag { font-size: 10px; padding: 1px 6px; border-radius: 2px; background: rgba(185,50,50,.12); color: var(--red); font-weight: 700; }
+.bn-msg { font-size: 12px; color: var(--sub); padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--cream); }
+
+/* ── CYCLE ── */
+.cycle-grid { display: grid; grid-template-columns: repeat(2,1fr); }
+.cy-item { padding: 9px 0; border-bottom: 1px solid var(--cream); }
+.cy-item:nth-child(odd) { padding-right: 14px; border-right: 1px solid var(--cream); }
+.cy-item:nth-child(even) { padding-left: 14px; }
+.cy-item:nth-last-child(-n+2) { border-bottom: none; }
+.cy-lbl { font-size: 11px; color: var(--sub); margin-bottom: 2px; }
+.cy-val { font-size: 17px; font-weight: 700; }
+.cy-msg { margin-top: 10px; font-size: 12px; padding: 7px 10px; border-radius: 3px; }
+.cy-msg.warn { background: rgba(196,90,0,.1); color: var(--warn); border-left: 3px solid var(--warn); }
+.cy-msg.ok   { background: var(--green-l); color: var(--green); border-left: 3px solid var(--green); }
+
+/* ── DISH ── */
+.dish-recipe-name { font-family: 'Nanum Myeongjo', serif; font-size: 17px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
+.dish-big { font-family: 'Nanum Myeongjo', serif; font-size: 54px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -2px; }
+.dish-unit { font-size: 13px; color: var(--sub); margin-top: 4px; margin-bottom: 18px; }
+
+.tgrid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+@media(max-width:460px){ .tgrid { grid-template-columns: repeat(2,1fr); } }
+.titem { background: var(--cream); border: 1px solid var(--border); border-radius: 3px; padding: 10px; text-align: center; transition: background .25s; }
+.tperiod { font-size: 10px; color: var(--sub); margin-bottom: 3px; text-transform: uppercase; letter-spacing: .5px; }
+.tval { font-size: 16px; font-weight: 700; }
+
+/* ── REVENUE ── */
+.rev-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 18px; }
+.rev-lbl { font-size: 11px; color: var(--sub); margin-bottom: 3px; }
+.rev-big { font-family: 'Nanum Myeongjo', serif; font-size: 50px; font-weight: 800; color: var(--gold); line-height: 1; letter-spacing: -1px; }
+.rev-unit { font-size: 13px; color: var(--sub); margin-top: 4px; }
+.rev-side { text-align: right; }
+.rev-side-item { margin-bottom: 6px; }
+.rev-side-item:last-child { margin-bottom: 0; }
+.rsl { font-size: 11px; color: var(--sub); }
+.rsv { font-size: 17px; font-weight: 700; color: var(--green); }
+
+/* ── RANKING ── */
+.price-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 5px; margin-bottom: 12px; }
+.price-row {
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--cream); border: 1px solid var(--border);
+  border-radius: 3px; padding: 10px 12px;
+  transition: background .25s;
+}
+.price-row-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.price-rname { font-size: 13px; font-weight: 600; }
+.price-row-bottom { display: flex; align-items: center; gap: 6px; }
+.price-input {
+  width: 72px; padding: 4px 6px;
+  border: 1px solid var(--border2); border-radius: 3px;
+  font-size: 13px; font-family: inherit; text-align: right;
+  background: var(--card); color: var(--ink); outline: none;
+  transition: border-color .12s, background .25s, color .25s;
+}
+.price-input:focus { border-color: var(--green); }
+.calc-btn {
+  width: 100%; padding: 11px; border-radius: 3px;
+  background: var(--ink); border: none; color: var(--paper);
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer; letter-spacing: .5px; transition: background .2s, color .25s;
+}
+.calc-btn:hover { background: var(--green-d); }
+[data-theme="dark"] .calc-btn { color: #161410; }
+
+table.rtable { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 13px; }
+table.rtable th {
+  text-align: left; padding: 7px 10px;
+  font-size: 10px; color: var(--sub); font-weight: 600;
+  letter-spacing: 1px; text-transform: uppercase;
+  border-bottom: 2px solid var(--ink);
+  transition: border-color .25s;
+}
+table.rtable td { padding: 11px 10px; border-bottom: 1px solid var(--cream); vertical-align: middle; transition: background .1s; }
+table.rtable tbody tr:hover td { background: var(--cream); }
+table.rtable tr:last-child td { border-bottom: none; }
+.rnum { font-family: 'Nanum Myeongjo', serif; font-size: 16px; font-weight: 800; }
+.rnum.gold   { color: var(--gold); }
+.rnum.silver { color: var(--sub); }
+.rnum.bronze { color: #8b5c2a; }
+.rnum.rest   { color: var(--border2); font-size: 12px; font-family: inherit; font-weight: 600; }
+.rrecipe { font-weight: 700; font-size: 13px; }
+.rbases2 { display: flex; gap: 3px; margin-top: 3px; }
+.rrev { font-weight: 700; font-size: 14px; color: var(--gold); text-align: right; }
+.rdish { font-size: 12px; color: var(--sub); text-align: right; }
+.rcyc { font-size: 11px; color: var(--sub); text-align: right; }
+.rbar-wrap { width: 65px; }
+.rbar-bg { background: var(--cream); border-radius: 2px; height: 4px; overflow: hidden; }
+.rbar-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width .5s; }
+@media(max-width:580px){ .rbar-wrap,.rcyc { display:none; } }
+
+/* ── NOTE ── */
+.note { font-size: 12px; color: var(--sub); border-top: 1px solid var(--border); padding-top: 14px; margin-top: 4px; line-height: 2; transition: border-color .25s; }
+.note strong { color: var(--ink); font-weight: 600; }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.sec { animation: fadeUp .35s ease both; }
+.sec:nth-child(n) { animation-delay: calc(.04s * var(--i, 1)); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>수익 <em>계산기</em></h1>
+      <p class="header-sub">경작지 최적 배분 · 베이스 가공 · 요리 생산량 · 시간당 수익</p>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">🌙 다크</button>
+  </div>
+</header>
+
+<!-- 01 -->
+<div class="sec" style="--i:1">
+  <div class="sec-head"><span class="sec-num">01</span><span class="sec-title">기본 설정</span></div>
+  <div class="card">
+    <div style="margin-bottom:16px">
+      <div class="field" style="max-width:210px">
+        <label>총 경작지</label>
+        <div class="field-row">
+          <input type="number" id="total-land" value="1000" min="1" oninput="update()">
+          <span class="unit">칸</span>
+        </div>
+      </div>
+    </div>
+    <input type="hidden" id="grow-time" value="15">
+    <div class="skill-block">
+      <div class="skill-top">
+        <div><div class="skill-name">추가 드랍 스킬</div><div class="skill-desc">수확 시 확률로 농작물 추가 드랍</div></div>
+        <div class="skill-stat" id="bonus-stat">—</div>
+      </div>
+      <div class="lv-btns" id="bonus-btns"></div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-top">
+        <div><div class="skill-name">대왕 작물 스킬</div><div class="skill-desc">수확 시 확률로 전체 드랍 × 7배</div></div>
+        <div class="skill-stat" id="king-stat">—</div>
+      </div>
+      <div class="lv-btns" id="king-btns"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 02 -->
+<div class="sec" style="--i:2">
+  <div class="sec-head"><span class="sec-num">02</span><span class="sec-title">요리 선택</span></div>
+  <div class="card">
+    <p style="font-size:12px;color:var(--sub);margin-bottom:12px">요리에 필요한 베이스 비율을 분석해 경작지를 자동으로 최적 배분합니다.</p>
+    <div class="recipe-grid" id="recipe-grid"></div>
+  </div>
+</div>
+
+<!-- 03 -->
+<div class="sec" style="--i:3">
+  <div class="sec-head"><span class="sec-num">03</span><span class="sec-title">최적 경작지 배치</span></div>
+  <div class="card">
+    <div style="font-family:'Nanum Myeongjo',serif;font-size:16px;font-weight:700;margin-bottom:2px" id="opt-name">—</div>
+    <div style="font-size:12px;color:var(--sub)" id="opt-sub">—</div>
+    <div class="alloc-bar">
+      <div class="bseg t" id="bar-t" style="width:33%"></div>
+      <div class="bseg g" id="bar-g" style="width:34%"></div>
+      <div class="bseg o" id="bar-o" style="width:33%"></div>
+    </div>
+    <div class="land-cells">
+      <div class="lcell t"><div class="le">🍅</div><div class="ln">토마토</div><div class="lv" id="lv-t">—</div><div class="lp" id="lp-t">—</div></div>
+      <div class="lcell g"><div class="le">🧄</div><div class="ln">마늘</div><div class="lv" id="lv-g">—</div><div class="lp" id="lp-g">—</div></div>
+      <div class="lcell o"><div class="le">🧅</div><div class="ln">양파</div><div class="lv" id="lv-o">—</div><div class="lp" id="lp-o">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 04 -->
+<div class="sec" style="--i:4">
+  <div class="sec-head"><span class="sec-num">04</span><span class="sec-title">베이스 생산량</span></div>
+  <div class="g2">
+    <div class="card">
+      <div style="font-size:10px;color:var(--sub);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">사이클당</div>
+      <div class="stat-row"><span class="stat-lbl">🍅 토마토</span><span class="stat-val t" id="bp-t">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">🧄 마늘</span><span class="stat-val g" id="bp-g">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">🧅 양파</span><span class="stat-val o" id="bp-o">—</span></div>
+    </div>
+    <div class="card">
+      <div style="font-size:10px;color:var(--sub);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">시간당</div>
+      <div class="stat-row"><span class="stat-lbl">🍅 토마토</span><span class="stat-val t" id="bph-t">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">🧄 마늘</span><span class="stat-val g" id="bph-g">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">🧅 양파</span><span class="stat-val o" id="bph-o">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 05 -->
+<div class="sec" style="--i:5">
+  <div class="sec-head"><span class="sec-num">05</span><span class="sec-title">베이스 균형</span></div>
+  <div class="card">
+    <div id="bn-rows"></div>
+    <div class="bn-msg" id="bn-msg"></div>
+  </div>
+</div>
+
+<!-- 06 -->
+<div class="sec" style="--i:6">
+  <div class="sec-head"><span class="sec-num">06</span><span class="sec-title">사이클 분석</span></div>
+  <div class="card">
+    <div class="cycle-grid">
+      <div class="cy-item"><div class="cy-lbl">성장 시간</div><div class="cy-val"><span id="cy-grow">—</span>초</div></div>
+      <div class="cy-item"><div class="cy-lbl">베이스 가공</div><div class="cy-val"><span id="cy-base">—</span>초</div></div>
+      <div class="cy-item"><div class="cy-lbl">실제 사이클</div><div class="cy-val"><span id="cy-total">—</span>초</div></div>
+      <div class="cy-item"><div class="cy-lbl">시간당</div><div class="cy-val"><span id="cy-cph">—</span>회</div></div>
+    </div>
+    <div class="cy-msg" id="cy-msg"></div>
+  </div>
+</div>
+
+<!-- 07 -->
+<div class="sec" style="--i:7">
+  <div class="sec-head"><span class="sec-num">07</span><span class="sec-title">요리 생산량</span></div>
+  <div class="card">
+    <div class="dish-recipe-name" id="dish-label">—</div>
+    <div class="dish-big" id="dish-once">—</div>
+    <div class="dish-unit">개 / 사이클</div>
+    <div class="tgrid">
+      <div class="titem"><div class="tperiod">1시간</div><div class="tval" id="dh1">—</div></div>
+      <div class="titem"><div class="tperiod">3시간</div><div class="tval" id="dh3">—</div></div>
+      <div class="titem"><div class="tperiod">8시간</div><div class="tval" id="dh8">—</div></div>
+      <div class="titem"><div class="tperiod">24시간</div><div class="tval" id="dh24">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 08 -->
+<div class="sec" style="--i:8">
+  <div class="sec-head"><span class="sec-num">08</span><span class="sec-title">시간당 수익</span></div>
+  <div class="card">
+    <div style="margin-bottom:16px">
+      <div class="field" style="max-width:210px">
+        <label>요리 1개 판매가</label>
+        <div class="field-row">
+          <input type="number" id="price" value="0" min="0" oninput="update()">
+          <span class="unit">골드</span>
+        </div>
+      </div>
+    </div>
+    <div class="rev-top">
+      <div>
+        <div class="rev-lbl">시간당 수익</div>
+        <div class="rev-big" id="rev-hour">—</div>
+        <div class="rev-unit">골드 / 시간</div>
+      </div>
+      <div class="rev-side">
+        <div class="rev-side-item"><div class="rsl">실제 사이클</div><div class="rsv" id="rev-cyc">—</div></div>
+        <div class="rev-side-item"><div class="rsl">시간당 사이클</div><div class="rsv" id="rev-cph">—</div></div>
+      </div>
+    </div>
+    <div class="tgrid">
+      <div class="titem"><div class="tperiod">1시간</div><div class="tval" style="color:var(--gold)" id="rv1">—</div></div>
+      <div class="titem"><div class="tperiod">3시간</div><div class="tval" style="color:var(--gold)" id="rv3">—</div></div>
+      <div class="titem"><div class="tperiod">8시간</div><div class="tval" style="color:var(--gold)" id="rv8">—</div></div>
+      <div class="titem"><div class="tperiod">24시간</div><div class="tval" style="color:var(--gold)" id="rv24">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 09 -->
+<div class="sec" style="--i:9">
+  <div class="sec-head"><span class="sec-num">09</span><span class="sec-title">요리별 수익 순위</span></div>
+  <div class="card">
+    <p style="font-size:12px;color:var(--sub);margin-bottom:14px">15개 요리의 판매가를 입력하고 순위를 계산합니다.</p>
+    <div class="price-grid" id="price-grid"></div>
+    <button class="calc-btn" onclick="calcRanking()">순위 계산</button>
+    <table class="rtable" id="rank-table" style="display:none">
+      <thead>
+        <tr>
+          <th style="width:32px">#</th>
+          <th>요리</th>
+          <th style="text-align:right">시간당 수익</th>
+          <th style="text-align:right">시간당 생산</th>
+          <th style="text-align:right">사이클</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="rank-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="note">
+  <strong>계산 방식</strong> &nbsp;·&nbsp;
+  작물 기댓값 = 기본드랍 + (추가드랍: 확률×개수) × (대왕: 1 + 확률×6) &nbsp;·&nbsp;
+  베이스 1개 = 작물 8개 합성 3초 &nbsp;·&nbsp;
+  실제 사이클 = max(성장시간, 베이스 가공시간)
+</div>
+
+</div>
+<script>
+// ── THEME ──
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-btn').textContent = isDark ? '🌙 다크' : '☀️ 라이트';
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+(function() {
+  const saved = localStorage.getItem('theme');
+  if (saved === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('theme-btn');
+      if (btn) btn.textContent = '☀️ 라이트';
+    });
+  }
+})();
+
+const RECIPES = [
+  { id:'r01', name:'토마토 스파게티',       t:1, g:0, o:0 },
+  { id:'r02', name:'어니언 링',             t:0, g:0, o:1 },
+  { id:'r03', name:'갈릭 케이크',           t:0, g:1, o:0 },
+  { id:'r04', name:'삼겹살 토마토 찌개',    t:2, g:0, o:0 },
+  { id:'r05', name:'삼색 아이스크림',       t:0, g:0, o:2 },
+  { id:'r06', name:'마늘 양갈비 핫도그',    t:0, g:2, o:0 },
+  { id:'r07', name:'달콤 시리얼',           t:2, g:0, o:0 },
+  { id:'r08', name:'로스트 치킨 파이',      t:0, g:2, o:0 },
+  { id:'r09', name:'스윗 치킨 햄버거',      t:1, g:0, o:1 },
+  { id:'r10', name:'토마토 파인애플 피자',  t:2, g:2, o:0 },
+  { id:'r11', name:'양파 수프',             t:0, g:1, o:2 },
+  { id:'r12', name:'허브 삼겹살 찜',        t:0, g:2, o:1 },
+  { id:'r13', name:'토마토 라자냐',         t:1, g:1, o:1 },
+  { id:'r14', name:'딥 크림 빠네',          t:1, g:1, o:1 },
+  { id:'r15', name:'트리플 소갈비 꼬치',    t:1, g:1, o:1 },
+];
+
+const CROPS = [
+  { key:'t', emoji:'🍅', name:'토마토', base:2   },
+  { key:'g', emoji:'🧄', name:'마늘',   base:2.5 },
+  { key:'o', emoji:'🧅', name:'양파',   base:1.5 },
+];
+
+const BONUS_LEVELS = [
+  { lv:0, label:'미적용', prob:0,    amt:0, stat:'미적용' },
+  { lv:1, label:'Lv.1',  prob:0.01, amt:1, stat:'1% · +1개' },
+  { lv:2, label:'Lv.2',  prob:0.02, amt:1, stat:'2% · +1개' },
+  { lv:3, label:'Lv.3',  prob:0.03, amt:1, stat:'3% · +1개' },
+  { lv:4, label:'Lv.4',  prob:0.04, amt:1, stat:'4% · +1개' },
+  { lv:5, label:'Lv.5',  prob:0.05, amt:2, stat:'5% · +2개' },
+  { lv:6, label:'Lv.6',  prob:0.07, amt:2, stat:'7% · +2개' },
+  { lv:7, label:'Lv.7',  prob:0.10, amt:3, stat:'10% · +3개' },
+];
+
+const KING_LEVELS = [
+  { lv:0, label:'미적용', prob:0,     stat:'미적용' },
+  { lv:1, label:'Lv.1',  prob:0.005, stat:'0.5%' },
+  { lv:2, label:'Lv.2',  prob:0.01,  stat:'1%' },
+  { lv:3, label:'Lv.3',  prob:0.03,  stat:'3%' },
+  { lv:4, label:'Lv.4',  prob:0.05,  stat:'5%' },
+];
+
+let bonusLv = 7, kingLv = 4, sel = null;
+
+function calcExpected(base) {
+  const bl = BONUS_LEVELS[bonusLv], kl = KING_LEVELS[kingLv];
+  return (base + bl.prob * bl.amt) * (1 + kl.prob * 6);
+}
+
+function renderSkillBtns() {
+  document.getElementById('bonus-btns').innerHTML = BONUS_LEVELS.map(l =>
+    `<button class="lv-btn ${bonusLv===l.lv?'sel':''}" onclick="setBonusLv(${l.lv})">${l.label}</button>`
+  ).join('');
+  document.getElementById('bonus-stat').textContent = BONUS_LEVELS[bonusLv].stat;
+  document.getElementById('king-btns').innerHTML = KING_LEVELS.map(l =>
+    `<button class="lv-btn ${kingLv===l.lv?'sel':''}" onclick="setKingLv(${l.lv})">${l.label}</button>`
+  ).join('');
+  document.getElementById('king-stat').textContent = KING_LEVELS[kingLv].stat;
+}
+
+function setBonusLv(lv) { bonusLv = lv; renderSkillBtns(); update(); }
+function setKingLv(lv)  { kingLv  = lv; renderSkillBtns(); update(); }
+function bpp(crop) { return calcExpected(crop.base) / 8; }
+
+function fmt(n) {
+  if (n >= 100000000) return (n/100000000).toFixed(1)+'억';
+  if (n >= 10000)     return (n/10000).toFixed(1)+'만';
+  if (n >= 1000)      return Math.floor(n).toLocaleString('ko-KR');
+  return n.toFixed(1);
+}
+function fmtI(n) { return Math.floor(n).toLocaleString('ko-KR'); }
+
+function optLands(r, total) {
+  const w = {}, lands = {};
+  let ws = 0;
+  CROPS.forEach(c => { w[c.key] = r[c.key] > 0 ? r[c.key] / bpp(c) : 0; ws += w[c.key]; });
+  if (!ws) { CROPS.forEach(c => lands[c.key] = 0); return lands; }
+  let used = 0;
+  const active = CROPS.filter(c => w[c.key] > 0);
+  CROPS.forEach(c => { lands[c.key] = Math.floor(total * w[c.key] / ws); used += lands[c.key]; });
+  if (active.length) lands[active[active.length-1].key] += total - used;
+  return lands;
+}
+
+function calcStats(r) {
+  const total = parseInt(document.getElementById('total-land').value) || 1000;
+  const growSec = 900;
+  const lands = optLands(r, total);
+  const base_pc = {};
+  CROPS.forEach(c => { base_pc[c.key] = calcExpected(c.base) * lands[c.key] / 8; });
+  const totalBase = CROPS.reduce((s,c) => s + base_pc[c.key], 0);
+  const baseSec = Math.floor(totalBase) * 3;
+  const cycleSec = Math.max(growSec, baseSec);
+  const realCph = 3600 / cycleSec;
+  let minDish = Infinity, bnKey = null;
+  CROPS.forEach(c => {
+    if (r[c.key] > 0) {
+      const cap = base_pc[c.key] / r[c.key];
+      if (cap < minDish) { minDish = cap; bnKey = c.key; }
+    }
+  });
+  const dishOnce = minDish === Infinity ? 0 : minDish;
+  return { lands, base_pc, baseSec, growSec, cycleSec, realCph, dishOnce, bnKey };
+}
+
+function renderRecipes() {
+  const grid = document.getElementById('recipe-grid');
+  grid.innerHTML = '';
+  RECIPES.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'rbtn' + (sel?.id === r.id ? ' sel' : '');
+    const pills = [];
+    if (r.t) pills.push(`<span class="pill t">🍅×${r.t}</span>`);
+    if (r.g) pills.push(`<span class="pill g">🧄×${r.g}</span>`);
+    if (r.o) pills.push(`<span class="pill o">🧅×${r.o}</span>`);
+    btn.innerHTML = `<span class="rn">${r.name}</span><span class="rb">${pills.join('')}</span>`;
+    btn.onclick = () => { sel = r; renderRecipes(); update(); };
+    grid.appendChild(btn);
+  });
+}
+
+function update() {
+  if (!sel) return;
+  const r = sel;
+  const st = calcStats(r);
+  const { lands, base_pc, baseSec, growSec, cycleSec, realCph, dishOnce, bnKey } = st;
+  const total = parseInt(document.getElementById('total-land').value) || 1000;
+
+  CROPS.forEach(c => {
+    const pct = total > 0 ? lands[c.key] / total * 100 : 0;
+    document.getElementById('bar-' + c.key).style.width = pct + '%';
+    document.getElementById('lv-' + c.key).textContent = lands[c.key].toLocaleString('ko-KR');
+    document.getElementById('lp-' + c.key).textContent = pct.toFixed(1) + '%';
+  });
+  document.getElementById('opt-name').textContent = r.name;
+  document.getElementById('opt-sub').textContent = CROPS.filter(c=>r[c.key]>0).map(c=>`${c.emoji} 베이스 ${r[c.key]}개`).join(' + ');
+
+  CROPS.forEach(c => {
+    document.getElementById('bp-' + c.key).textContent  = fmtI(base_pc[c.key]);
+    document.getElementById('bph-' + c.key).textContent = fmt(base_pc[c.key] * realCph);
+  });
+
+  const activeCrops = CROPS.filter(c => r[c.key] > 0);
+  const maxCap = Math.max(...activeCrops.map(c => base_pc[c.key] / r[c.key]));
+  document.getElementById('bn-rows').innerHTML = activeCrops.map(c => {
+    const cap = base_pc[c.key] / r[c.key];
+    const pct = maxCap > 0 ? cap / maxCap * 100 : 0;
+    return `<div class="bn-row">
+      <span class="bn-label">${c.emoji} ${c.name}</span>
+      <div class="bn-track"><div class="bn-fill ${c.key}" style="width:${pct}%"></div></div>
+      <span class="bn-num">${fmtI(cap)}개</span>
+      ${c.key === bnKey ? '<span class="bn-tag">병목</span>' : ''}
+    </div>`;
+  }).join('');
+  const surpluses = activeCrops.map(c => {
+    const w = base_pc[c.key] - dishOnce * r[c.key];
+    return w > 0.5 ? `${c.emoji} +${fmtI(w)}개 잉여` : null;
+  }).filter(Boolean);
+  document.getElementById('bn-msg').textContent = surpluses.length ? '⚠ ' + surpluses.join(' / ') : '균형';
+
+  document.getElementById('cy-grow').textContent  = growSec.toLocaleString('ko-KR');
+  document.getElementById('cy-base').textContent  = baseSec.toLocaleString('ko-KR');
+  document.getElementById('cy-total').textContent = cycleSec.toLocaleString('ko-KR');
+  document.getElementById('cy-cph').textContent   = realCph.toFixed(2);
+  const cyMsg = document.getElementById('cy-msg');
+  if (baseSec > growSec) {
+    cyMsg.className = 'cy-msg warn';
+    cyMsg.textContent = `베이스 가공(${baseSec}초)이 성장(${growSec}초)보다 길어 병목 발생`;
+  } else {
+    cyMsg.className = 'cy-msg ok';
+    cyMsg.textContent = `성장 중 가공 완료 — 여유 ${growSec - baseSec}초`;
+  }
+
+  document.getElementById('dish-label').textContent = r.name;
+  document.getElementById('dish-once').textContent  = fmtI(dishOnce);
+  [1,3,8,24].forEach(h => { document.getElementById('dh'+h).textContent = fmt(dishOnce * realCph * h); });
+
+  const price = parseFloat(document.getElementById('price').value) || 0;
+  const revH  = dishOnce * realCph * price;
+  document.getElementById('rev-hour').textContent = price > 0 ? fmt(revH) : '—';
+  document.getElementById('rev-cyc').textContent  = cycleSec.toLocaleString('ko-KR') + '초';
+  document.getElementById('rev-cph').textContent  = realCph.toFixed(2) + '회';
+  [1,3,8,24].forEach(h => { document.getElementById('rv'+h).textContent = price > 0 ? fmt(revH * h) : '—'; });
+}
+
+function buildPriceGrid() {
+  const grid = document.getElementById('price-grid');
+  grid.innerHTML = '';
+  RECIPES.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'price-row';
+    const pills = [];
+    if (r.t) pills.push(`<span class="pill t">🍅${r.t}</span>`);
+    if (r.g) pills.push(`<span class="pill g">🧄${r.g}</span>`);
+    if (r.o) pills.push(`<span class="pill o">🧅${r.o}</span>`);
+    row.innerHTML = `
+      <div class="price-row-top">
+        <span class="price-rname">${r.name}</span>
+        ${pills.join('')}
+      </div>
+      <div class="price-row-bottom">
+        <input class="price-input" type="number" id="rp-${r.id}" placeholder="0" min="0" style="flex:1">
+        <span class="unit">골드</span>
+      </div>`;
+    grid.appendChild(row);
+  });
+}
+
+function calcRanking() {
+  const results = RECIPES.map(r => {
+    const st = calcStats(r);
+    const price = parseFloat(document.getElementById('rp-'+r.id).value) || 0;
+    return { r, price, dishPerHour: st.dishOnce * st.realCph, revPerHour: st.dishOnce * st.realCph * price, cycleSec: st.cycleSec };
+  }).sort((a,b) => b.revPerHour - a.revPerHour);
+
+  const maxRev = results[0].revPerHour || 1;
+  const medals = ['🥇','🥈','🥉'];
+  const cls    = ['gold','silver','bronze'];
+
+  document.getElementById('rank-tbody').innerHTML = results.map((res, i) => {
+    const r = res.r;
+    const pills = [];
+    if (r.t) pills.push(`<span class="pill t">🍅×${r.t}</span>`);
+    if (r.g) pills.push(`<span class="pill g">🧄×${r.g}</span>`);
+    if (r.o) pills.push(`<span class="pill o">🧅×${r.o}</span>`);
+    const barPct = (res.revPerHour / maxRev * 100).toFixed(1);
+    return `<tr>
+      <td><span class="rnum ${cls[i]||'rest'}">${medals[i]||i+1}</span></td>
+      <td>
+        <div class="rrecipe">${r.name}</div>
+        <div class="rbases2">${pills.join('')}</div>
+      </td>
+      <td class="rrev">${res.price > 0 ? fmt(res.revPerHour) : '—'}</td>
+      <td class="rdish">${fmt(res.dishPerHour)}/h</td>
+      <td class="rcyc">${res.cycleSec.toLocaleString()}초</td>
+      <td><div class="rbar-wrap"><div class="rbar-bg"><div class="rbar-fill" style="width:${res.price>0?barPct:0}%"></div></div></div></td>
+    </tr>`;
+  }).join('');
+
+  const tbl = document.getElementById('rank-table');
+  tbl.style.display = 'table';
+  tbl.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+renderSkillBtns();
+renderRecipes();
+buildPriceGrid();
+sel = RECIPES[0];
+renderRecipes();
+update();
+</script>
+</body>
+</html>
